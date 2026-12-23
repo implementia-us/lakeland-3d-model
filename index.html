@@ -4738,7 +4738,7 @@ for(const [x,z,w,d] of [[337,140,53,7],[337,340,63,7],[337,445,62,7],[661,296,7,
 // Kitchen. One continuous low polygon, a true diagonal front, and a separate high strip.
 const low=[[547,370],[579,370],[579,344],[567,344],[567,299],[587,284],[607,284],[607,266],[575,266],[547,280]];
 const hole=[[566.2,283.8],[578.6,274.5],[584.6,282.5],[572.2,291.8]];
-poly(low,.82,.08,wood,[hole]);poly(low,.045,.90,stone,[hole]);
+const kitchenBase=poly(low,.90,0,wood,[hole]);const kitchenCounter=poly(low,.045,.90,stone,[hole]);
 // Sink cutout with recessed metal bottom and four interior walls, rotated with diagonal.
 poly(hole,.025,.71,metal);for(let i=0;i<4;i++)seg(hole[i],hole[(i+1)%4],.35,.19,.735,metal);
 const high=[[548,279],[548,264],[570,256],[612,256],[612,268],[576,268],[558,281]];poly(high,.045,1.16,mat('#35413d'));
@@ -4756,12 +4756,12 @@ panel([587,284.3],[591,284.3],.13,.59);panel([587,284.3],[591,284.3],.74,.13);bo
 let path=new THREE.CatmullRomCurve3([new THREE.Vector3(X(571),.95,Z(279)),new THREE.Vector3(X(571),1.25,Z(279)),new THREE.Vector3(X(575),1.34,Z(281)),new THREE.Vector3(X(578),1.19,Z(284))]);scene.add(new THREE.Mesh(new THREE.TubeGeometry(path,24,.018,8,false),metal));
 // Wall cabinets and wood-clad hood.
 function upper(x,z,w,d,h,y){let o=box(x,z,w,d,h,y,wood);uppers.push(o);return o}
-upper(547,301,11,19,.83,1.45);upper(547,343,11,19,.83,1.45);upper(559,351,20,19,.83,1.45);upper(547,323,11,18,.45,1.83);uppers.push(box(549,323,14,18,.09,1.72,metal));
+upper(547,301,11,19,.83,1.45);upper(547,343,11,19,.83,1.45);upper(558,351,21,19,.83,1.45);upper(547,323,11,18,.45,1.83);uppers.push(box(549,323,14,18,.09,1.72,metal));
 const frontGroup=new THREE.Group();scene.add(frontGroup);group=frontGroup;
 // Opposite independent front, refrigerator then knee-space support then tower.
 box(631,294,21,25,1.80,0,metal);box(630.5,294,1,25,.025,1.20,dark);box(630,295,1,1,.9,.15,metal);box(630,295,1,1,.40,1.29,metal);box(651,293,1,26,2.4,0,wood);upper(631,294,21,25,.55,1.85);
-box(634,320,18,24,.04,.90,stone);box(634,320,18,7,.82,.08,wood);box(634,327,18,17,.14,.74,wood);upper(641,320,11,24,.85,1.45);
-box(632,344,20,22,2.4,0,wood);for(const [y,h] of [[.48,.65],[1.18,.42]]){box(631.5,345,.8,20,h,y,metal);box(631,347,.5,16,h*.68,y+.06,dark);box(630.7,347,.4,16,.035,y+h-.06,metal)}
+box(634,319,18,25,.04,.90,stone);box(634,319,18,8,.90,0,wood);box(634,327,18,17,.14,.74,wood);upper(641,320,11,24,.85,1.45);
+box(632,344,20,24.25,2.4,0,wood);for(const [y,h] of [[.48,.65],[1.18,.42]]){box(631.5,345,.8,20,h,y,metal);box(631,347,.5,16,h*.68,y+.06,dark);box(630.7,347,.4,16,.035,y+h-.06,metal)}
 // Upper-front detail faces kitchen; one pull per panel.
 for(const [a,b,y,h] of [[[630.8,294],[630.8,306],1.88,.48],[[630.8,307],[630.8,319],1.88,.48],[[640.8,320],[640.8,328],1.47,.8],[[640.8,328],[640.8,336],1.47,.8],[[640.8,336],[640.8,344],1.47,.8],[[631.5,345],[631.5,355],1.67,.68],[[631.5,355],[631.5,365],1.67,.68]]){let before=frontGroup.children.length;panel(a,b,y,h);uppers.push(...frontGroup.children.slice(before))}
 
@@ -5039,6 +5039,11 @@ function verifyPass6(){
  for(const [i,o] of kitchenBodies.entries())check(supported(bounds(o)),'Kitchen rear wall support '+i,bounds(o));
  for(const [i,o] of uppers.filter(o=>o.geometry?.parameters?.width>3*S&&o.geometry?.parameters?.depth>3*S&&o.geometry?.parameters?.height>.4).entries())check(supported(bounds(o)),'Upper kitchen wall support '+i,bounds(o));
  check(low.some(p=>p[0]===547&&p[1]===370)&&floorWalls.some(w=>w.a[0]===546&&w.b[0]===546),'Kitchen low-run support / sink and cooktop',low);
+ // 6E: explicit rear faces, not any incidental contact with a wall.
+ for(const o of kitchenBodies){const b=bounds(o),face=b.z0<291?658.25:653.25;check(Math.abs(b.x1-face)<1e-5,'6E exact rear gap zero',{gap:b.x1-face,b});}
+ for(const o of uppers.filter(o=>o.geometry?.parameters?.height>.4&&o.geometry?.parameters?.depth>3*S&&o.geometry?.parameters?.width>3*S)){const b=bounds(o);const gap=b.x0>620?b.x1-(b.z0<291?658.25:653.25):Math.min(Math.abs(b.x0-547),Math.abs(b.z1-370));check(Math.abs(gap)<1e-5,'6E upper exact rear gap zero',{gap,b});}
+ for(const o of [kitchenBase,kitchenCounter]){const b=bounds(o);check(Math.abs(b.x0-547)<1e-5&&Math.abs(b.z1-370)<1e-5,'6E base/counter rear edges coincide',b);}
+ check(Math.abs(new THREE.Box3().setFromObject(kitchenBase).min.y)<1e-6,'6E base floor support',0);
  check(proposedVanities.length===3,'No front vanity proposal',proposedVanities.length);
  check(windows>0,'Window coverage count',windows);
  return {passed:true,checks,windows,corners:corners.length,baseboards:baseboards.length};
