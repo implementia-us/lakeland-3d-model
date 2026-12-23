@@ -4716,26 +4716,27 @@ function door(a,b){seg(a,b,.55,2.1,0,white)}door([441,107],[456,122]);door([637,
 seg([484,173],[600,173],.5,2.3,0,glass);seg([607,94],[607,133],.5,2.3,0,glass);for(let x=484;x<=600;x+=29)seg([x,173],[x,173.4],1,2.3,0,white);
 let gate=seg([587,542],[587,693],1.1,2.35,0,white);for(let h=.4;h<2.35;h+=.4)seg([586.3,542],[586.3,693],.2,.025,h,metal);
 // Fixtures that the approved reading confirms; removed vanities stay absent.
-function tub(x,z,w,d,oval=false){box(x,z,w,d,.52,0,white);let o=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.06,oval?48:4),metal);o.scale.set(w*S*.41,1,d*S*.39);o.position.set(X(x+w/2),.53,Z(z+d/2));if(!oval)o.rotation.y=Math.PI/4;scene.add(o)}
+const sanitaryFixtures=[];
+function tub(x,z,w,d,oval=false){const start=group.children.length;box(x,z,w,d,.52,0,white);let o=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.06,oval?48:4),metal);o.scale.set(w*S*.41,1,d*S*.39);o.position.set(X(x+w/2),.53,Z(z+d/2));if(!oval)o.geometry.rotateY(Math.PI/4);scene.add(o);sanitaryFixtures.push({name:"tub",meshes:group.children.slice(start)});}
 function sanitaryOval(x,z,rx,rz,y,h,m){let o=new THREE.Mesh(new THREE.CylinderGeometry(1,.85,h,24),m);o.scale.set(rx,1,rz);o.position.set(X(x),y+h/2,Z(z));group.add(o);return o}
 function sanitaryRim(x,z,rx,rz,y){let o=new THREE.Mesh(new THREE.TorusGeometry(1,.13,8,24),white);o.rotation.x=-Math.PI/2;o.scale.set(rx,rz,.16);o.position.set(X(x),y,Z(z));group.add(o);return o}
-function wc(x,z){box(x,z,9,4,.65,.08,white);box(x-.2,z-.2,9.4,4.4,.04,.73,white);sanitaryOval(x+4.5,z+9,.12,.17,.02,.24,white);sanitaryOval(x+4.5,z+9,.20,.26,.23,.16,white);sanitaryOval(x+4.5,z+9,.15,.21,.39,.015,metal);sanitaryRim(x+4.5,z+9,.18,.24,.43);box(x+7,z+4,.8,.6,.025,.64,metal);}
+function wc(x,z){const start=group.children.length;box(x,z,9,4,.65,.08,white);box(x-.2,z-.2,9.4,4.4,.04,.73,white);sanitaryOval(x+4.5,z+9,.12,.17,.02,.24,white);sanitaryOval(x+4.5,z+9,.20,.26,.23,.16,white);sanitaryOval(x+4.5,z+9,.15,.21,.39,.015,metal);sanitaryRim(x+4.5,z+9,.18,.24,.43);box(x+7,z+4,.8,.6,.025,.64,metal);sanitaryFixtures.push({name:"wc",meshes:group.children.slice(start)});}
 
-tub(337,398,17,37);wc(367,413);tub(338,95,18,31);wc(368,81);box(385,83,17,15,.7,0,inset);tub(716,173.75,27.5,51.75,true);box(711,229,31,33,.08,0,white);poly([[739,231],[739,240],[730,231]],.4,0,ivory);
+tub(336.5,398,17,37);wc(388,394);tub(336.5,95,18,31);wc(368,76.7);box(385,76.5,17,15,.7,0,inset);tub(716,173.75,27.5,51.75,true);const showerBase=box(709.5,226.5,34,37.75,.08,0,white);const showerSeat=poly([[743.5,226.5],[743.5,235.5],[734.5,226.5]],.4,0,ivory);
 // Pass 5B: WC back wall x=636, door on x=682. Rotate detailed toilet east.
 const primaryWC=new THREE.Group();scene.add(primaryWC);group=primaryWC;
 wc(0,0);primaryWC.rotation.y=Math.PI/2;
-primaryWC.position.set(X(637)-Z(0),0,Z(252.5)+X(0));group=scene;
+primaryWC.position.set(X(636.95)-Z(0),0,Z(252.5)+X(0));group=scene;
 const showerCenter={x:(709.5+743.5)/2,z:(226.5+264.25)/2};
 const showerDrain=sanitaryOval(showerCenter.x,showerCenter.z,.055,.055,.085,.008,metal);
-seg([showerCenter.x,227],[showerCenter.x,showerCenter.z],.5,.025,2.12,metal);
+seg([showerCenter.x,226.5],[showerCenter.x,showerCenter.z],.5,.025,2.12,metal);
 const showerHead=sanitaryOval(showerCenter.x,showerCenter.z,.12,.12,2.08,.025,metal);
 // Visible traces of removed wash units, two separate fronts in primary bath.
 seg([638,183],[638,211],.7,.38,.55,mat('#827d71'));seg([667,262],[679,262],.7,.38,.55,mat('#827d71'));seg([340,352],[398,352],.7,.38,.55,mat('#827d71'));
 // Closet shelves are diagrammatic. No laundry appliances invented.
 for(const [x,z,w,d] of [[337,140,53,7],[337,340,63,7],[337,445,62,7],[661,296,7,39],[668,331,72,7],[737,480,7,29]])box(x,z,w,d,.04,1.7,white);
 // Kitchen. One continuous low polygon, a true diagonal front, and a separate high strip.
-const low=[[550,362],[579,362],[579,344],[567,344],[567,299],[587,284],[607,284],[607,266],[575,266],[550,280]];
+const low=[[547,370],[579,370],[579,344],[567,344],[567,299],[587,284],[607,284],[607,266],[575,266],[547,280]];
 const hole=[[566.2,283.8],[578.6,274.5],[584.6,282.5],[572.2,291.8]];
 poly(low,.82,.08,wood,[hole]);poly(low,.045,.90,stone,[hole]);
 // Sink cutout with recessed metal bottom and four interior walls, rotated with diagonal.
@@ -4755,7 +4756,7 @@ panel([587,284.3],[591,284.3],.13,.59);panel([587,284.3],[591,284.3],.74,.13);bo
 let path=new THREE.CatmullRomCurve3([new THREE.Vector3(X(571),.95,Z(279)),new THREE.Vector3(X(571),1.25,Z(279)),new THREE.Vector3(X(575),1.34,Z(281)),new THREE.Vector3(X(578),1.19,Z(284))]);scene.add(new THREE.Mesh(new THREE.TubeGeometry(path,24,.018,8,false),metal));
 // Wall cabinets and wood-clad hood.
 function upper(x,z,w,d,h,y){let o=box(x,z,w,d,h,y,wood);uppers.push(o);return o}
-upper(548,301,11,19,.83,1.45);upper(548,343,11,19,.83,1.45);upper(559,351,20,11,.83,1.45);upper(548,323,11,18,.45,1.83);uppers.push(box(549,323,14,18,.09,1.72,metal));
+upper(547,301,11,19,.83,1.45);upper(547,343,11,19,.83,1.45);upper(559,351,20,19,.83,1.45);upper(547,323,11,18,.45,1.83);uppers.push(box(549,323,14,18,.09,1.72,metal));
 const frontGroup=new THREE.Group();scene.add(frontGroup);group=frontGroup;
 // Opposite independent front, refrigerator then knee-space support then tower.
 box(631,294,21,25,1.80,0,metal);box(630.5,294,1,25,.025,1.20,dark);box(630,295,1,1,.9,.15,metal);box(630,295,1,1,.40,1.29,metal);box(651,293,1,26,2.4,0,wood);upper(631,294,21,25,.55,1.85);
@@ -4765,8 +4766,10 @@ box(632,344,20,22,2.4,0,wood);for(const [y,h] of [[.48,.65],[1.18,.42]]){box(631
 for(const [a,b,y,h] of [[[630.8,294],[630.8,306],1.88,.48],[[630.8,307],[630.8,319],1.88,.48],[[640.8,320],[640.8,328],1.47,.8],[[640.8,328],[640.8,336],1.47,.8],[[640.8,336],[640.8,344],1.47,.8],[[631.5,345],[631.5,355],1.67,.68],[[631.5,355],[631.5,365],1.67,.68]]){let before=frontGroup.children.length;panel(a,b,y,h);uppers.push(...frontGroup.children.slice(before))}
 
 panel([631.3,345],[631.3,365],.08,.17);panel([631.3,345],[631.3,365],.28,.17);
+// Align each rear face with the stepped approved wall: x=659 then x=654.
+for(const o of frontGroup.children){o.position.x+=(o.position.z<Z(319.1)?6.25:1.25)*S;}
 frontGroup.position.z=-28*S;group=scene;
-for(const [x,z,w,d] of [[548,301,11,19],[548,343,11,19]]){let before=scene.children.length;panel([x+w+.2,z],[x+w+.2,z+d/2],1.47,.79);panel([x+w+.2,z+d/2],[x+w+.2,z+d],1.47,.79);uppers.push(...scene.children.slice(before))}
+for(const [x,z,w,d] of [[547,301,11,19],[547,343,11,19]]){let before=scene.children.length;panel([x+w+.2,z],[x+w+.2,z+d/2],1.47,.79);panel([x+w+.2,z+d/2],[x+w+.2,z+d],1.47,.79);uppers.push(...scene.children.slice(before))}
 // Room labels preserve the printed dimensions, never replace them with inferred cabinetry sizes.
 [['Back bedroom',`11′4″ × 10′1″`,383,203],['Middle bedroom',`11′5″ × 13′2″`,383,285],['Front bedroom',`12′8″ × 10′7″`,387,509],['Back bathroom',`7′11″ × 6′0″`,373,115],['Back hall',`7′2″ × 9′1″`,438,141],['Covered patio',`15′11″ × 9′1″`,539,128],['Primary suite',`15′11″ × 17′1″`,679,112],['Primary bath',`12′7″ × 10′9″`,676,216],['WC',`5′1″ × 2′9″`,658,250],['Walk-in closet',`10′5″ × 9′2″`,700,310],['Nook',`23′9″ × 10′6″`,536,221],['Living room',`15′6″ × 12′9″`,486,320],['Kitchen',`13′1″ × 17′3″`,601,331],['Pantry',`3′11″ × 3′3″`,640,360],['Family Room',`10′8″ × 17′6″`,699,417],['Closet',`5′1″ × 5′2″`,743,500],['Laundry',`7′5″ × 9′5″`,622,455],['Dining room',`9′11″ × 13′11″`,549,447],['Foyer',`6′8″ × 13′11″`,476,428],['Hall',`4′4″ × 12′5″`,425,416],['Proposed vanity',`8′0″ × 4′9″`,374,377],['Bathroom',`8′0″ × 4′10″`,374,429],['Garage',`20′8″ × 24′5″`,679,609]].forEach(r=>label(...r));
 let target=new THREE.Vector3(0,0,0),theta=.65,phi=.7,radius=33,current='casa';
@@ -4792,7 +4795,7 @@ for(const old of [...walls]){const {a,b,w}=old.userData.wall,ts=[0,1];for(const 
 for(const w of walls){const {a,b,w:width}=w.userData.wall,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
  w.material=[paint[zone(b[0],b[1])],paint[zone(a[0],a[1])],paint.social,paint.social,paint[zone(mx+nx*4,mz+nz*4)],paint[zone(mx-nx*4,mz-nz*4)]];
  for(const sign of [-1,1]){let off=sign*(width/2+.65),aa=[a[0]+nx*off,a[1]+nz*off],bb=[b[0]+nx*off,b[1]+nz*off];if(socialTrim(mx+nx*sign*4,mz+nz*sign*4)){
- trimObjects.push(seg(aa,bb,1.1,.13,.02,paint.trim));trimObjects.push(seg(aa,bb,1.5,.07,2.58,paint.trim));trimObjects.push(seg(aa,bb,2.6,.06,2.65,paint.trim));trimObjects.push(seg(aa,bb,3.6,.04,2.71,paint.trim));}else if(zone(mx+nx*sign*4,mz+nz*sign*4)==='bedrooms'||(mx>407&&mx<446&&mz>350&&mz<458)){trimObjects.push(seg(aa,bb,1.1,.13,.02,paint.trim));}}
+ trimObjects.push(seg(aa,bb,1.5,.07,2.58,paint.trim));trimObjects.push(seg(aa,bb,2.6,.06,2.65,paint.trim));trimObjects.push(seg(aa,bb,3.6,.04,2.71,paint.trim));}}
 }
 // Primary-bedroom perimeter crown: approved reading, 3:05–3:08.
 // Profile and continuity across window heads are interpretive, not surveyed.
@@ -4813,8 +4816,9 @@ scene.traverse(o=>{if(o.isMesh&&o.material===white&&o.geometry.type==='ExtrudeGe
 // Frames at existing circulation openings. No swing or new opening is inferred.
 const openings=[[[407,369],[407,391]],[[421,458],[440,458]],[[440,173],[464,173]],[[656,173],[678,173]],[[653,380],[653,404]],[[624,408],[647,408]]];
 for(const [a,b] of openings){trimObjects.push(seg(a,b,2,.07,2.12,paint.trim));for(const p of [a,b])trimObjects.push(box(p[0]-1,p[1]-1,2,2,2.12,0,paint.trim));}
+function sillWidth(a,b){const axis=a[0]===b[0]?1:0;const adjacent=originalWallSegments.filter(o=>o.a[1-axis]===a[1-axis]&&o.b[1-axis]===b[1-axis]&&[o.a,o.b].some(p=>[a,b].some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01)));return adjacent.length?Math.min(...adjacent.map(o=>o.w)):1.5;}
 const outline=[[335,75],[406,75],[406,94],[607,94],[607,50],[648,27],[708,27],[745,48],[745,468],[764,468],[764,699],[587,699],[587,490],[446,490],[446,550],[335,550]];
-for(const [a,b] of windowOpenings){let m=paint[zone((a[0]+b[0])/2,(a[1]+b[1])/2)];ceilings.push(seg(a,b,1.5,.85,0,m),seg(a,b,1.5,.66,2.09,m));}
+for(const [a,b] of windowOpenings){let m=paint[zone((a[0]+b[0])/2,(a[1]+b[1])/2)];ceilings.push(seg(a,b,sillWidth(a,b),.85,0,m),seg(a,b,sillWidth(a,b),.66,2.09,m));}
 const roof=poly(outline,.08,2.9,paint.ceiling);ceilings.push(roof);
 // Simplified stepped tray; measured profile and exact extents remain unknown.
 for(const [x,z,w,d] of [[470,174,136,82],[548,270,105,99]]){
@@ -4838,7 +4842,7 @@ const vanityGroup=new THREE.Group();scene.add(vanityGroup);group=vanityGroup;
 // Pass 5: clear niche width from the unchanged interior wall faces.
 const vanityNiche={left:335+3/2,right:407-1.5/2};
 const proposedVanities=[];
-for(const [x,z,w,d] of [[vanityNiche.left,353,vanityNiche.right-vanityNiche.left,15],[636.75,174,15,45.25],[636.75,219.25,44.5,15],[385,83,17,15]]){
+for(const [x,z,w,d] of [[636.75,174,15,45.25],[636.75,219.25,44.5,15],[385,76.5,17,15]]){
  const cabinet=box(x,z,w,d,.78,.07,paint.vanities),counter=box(x,z,w,d,.04,.85,white);
  const cx=x+w/2,cz=z+d/2,rx=Math.min(.23,w*S*.32),rz=Math.min(.16,d*S*.3);
  sanitaryOval(cx,cz,rx,rz,.89,.055,white);sanitaryOval(cx,cz,rx*.78,rz*.72,.945,.006,metal);const basin=sanitaryRim(cx,cz,rx*.9,rz*.85,.96);
@@ -4877,7 +4881,82 @@ const collisionSegments=walls.map(o=>o.userData.wall);scene.updateMatrixWorld(tr
 // Glass and closed doors seal the existing openings. Box bounds are exact for these thin pieces.
 scene.traverse(o=>{if(o.isMesh&&(o.material===glass||(o.material===paint.trim&&o.geometry.parameters?.height>1.5))){let b=new THREE.Box3().setFromObject(o);collisionSegments.push({a:[b.min.x/S+550,b.min.z/S+365],b:[b.max.x/S+550,b.max.z/S+365],w:.5});}});
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
-const furniture=[low,support,rect(630,266,23,25),rect(634,292,18,24),rect(631,316,22,22),rect(337,398,17,37),rect(338,95,18,31),rect(716,173.75,27.5,51.75),rect(vanityNiche.left,353,vanityNiche.right-vanityNiche.left,15),rect(636.75,174,15,45.25),rect(636.75,219.25,44.5,15),rect(636.8,242.5,16,10),rect(385,83,17,15)];
+const furniture=[low,support,rect(636.25,266,22,25),rect(635.25,292,18,24),rect(632.25,316,21,22),rect(336.5,398,17,37),rect(336.5,95,18,31),rect(716,173.75,27.5,51.75),rect(636.75,174,15,45.25),rect(636.75,219.25,44.5,15),rect(636.8,242.5,16,10),rect(385,76.5,17,15),rect(388,394,9.4,16),rect(366.78,76.5,11.44,17),rect(709.5,226.5,34,37.75)];
+// Pass 6D: continuous floor-level wall faces, including the solid window sills.
+// Merge before cutting. Only real openings, intersecting walls and fixed footprints cut a run.
+const baseboards=[],baseboardFaces=[];
+// Use the actual sanitary meshes (including bowl overhangs) for navigation and trim cuts.
+for(const f of sanitaryFixtures){const b=new THREE.Box3();for(const o of f.meshes)b.union(new THREE.Box3().setFromObject(o));furniture.push(rect(b.min.x/S+550,b.min.z/S+365,(b.max.x-b.min.x)/S,(b.max.z-b.min.z)/S));}
+const floorWalls=[...walls.map(o=>o.userData.wall),...windowOpenings.map(([a,b])=>{
+ const axis=a[0]===b[0]?1:0;
+ const adjacent=originalWallSegments.filter(o=>o.a[1-axis]===a[1-axis]&&o.b[1-axis]===b[1-axis]&&[o.a,o.b].some(p=>[a,b].some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01)));
+ return {a,b,w:adjacent.length?Math.min(...adjacent.map(o=>o.w)):1.5,window:true};
+})];
+const fixedFloorFootprints=[low,support,...furniture.slice(2)];
+function trimZone(x,z){return socialTrim(x,z)||zone(x,z)==='bedrooms'||(x>407&&x<446&&z>350&&z<458);}
+function subtractInterval(parts,lo,hi){return parts.flatMap(([a,b])=>hi<=a||lo>=b?[[a,b]]:[[a,Math.max(a,lo)],[Math.min(b,hi),b]].filter(([x,y])=>y-x>.001));}
+const faceMap=new Map();
+for(const wall of floorWalls){const {a,b,w}=wall;if(a[0]!==b[0]&&a[1]!==b[1])continue;
+ const axis=a[0]===b[0]?1:0,other=1-axis,c=a[other];
+ for(const sign of [-1,1]){const mid=(a[axis]+b[axis])/2,probe=[];probe[axis]=mid;probe[other]=c+sign*4;
+ if(!trimZone(...probe))continue;
+ const face=c+sign*w/2,key=[axis,face,sign].join('/');
+ if(!faceMap.has(key))faceMap.set(key,{axis,other,c,face,sign,ranges:[]});
+ faceMap.get(key).ranges.push([Math.min(a[axis],b[axis]),Math.max(a[axis],b[axis])]);
+ }}
+for(const f of faceMap.values()){
+ f.ranges.sort((a,b)=>a[0]-b[0]);const merged=[];
+ for(const r of f.ranges){const prev=merged.at(-1);if(prev&&r[0]<=prev[1]+.001)prev[1]=Math.max(prev[1],r[1]);else merged.push([...r]);}
+ f.center=f.face+f.sign*.55;
+ for(const run of merged){let [lo,hi]=run;
+ // Extend only at a perpendicular wall junction, never into a door opening.
+ for(const w of floorWalls){if(w.a[f.axis]!==w.b[f.axis])continue;
+ const v=w.a[f.axis],a=Math.min(w.a[f.other],w.b[f.other]),b=Math.max(w.a[f.other],w.b[f.other]);
+ if(f.c<a-.001||f.c>b+.001)continue;
+ if(Math.abs(lo-v)<.001)lo-=w.w/2;
+ if(Math.abs(hi-v)<.001)hi+=w.w/2;
+ }
+ let parts=[[lo,hi]];
+ // A wall trims the whole strip to its face; perpendicular trims overlap in the corner square.
+ for(const w of floorWalls){if(w.a[f.axis]!==w.b[f.axis])continue;
+ const a=Math.min(w.a[f.other],w.b[f.other]),b=Math.max(w.a[f.other],w.b[f.other]);
+ if(f.center>a-.001&&f.center<b+.001)parts=subtractInterval(parts,w.a[f.axis]-w.w/2,w.a[f.axis]+w.w/2);
+ }
+ for(const poly of fixedFloorFootprints){let hits=[];
+ for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[f.other]>f.center)!==(b[f.other]>f.center))hits.push(a[f.axis]+(b[f.axis]-a[f.axis])*(f.center-a[f.other])/(b[f.other]-a[f.other]));}
+ hits.sort((a,b)=>a-b);for(let i=0;i+1<hits.length;i+=2)parts=subtractInterval(parts,hits[i],hits[i+1]);
+ }
+ parts=parts.filter(([a,b])=>b>run[0]+.001&&a<run[1]-.001);
+ for(const [a,b] of parts){const aa=[],bb=[];aa[f.axis]=a;bb[f.axis]=b;aa[f.other]=bb[f.other]=f.center;
+ const mesh=seg(aa,bb,1.1,.13,.02,paint.trim);mesh.userData.baseboard={axis:f.axis,face:f.face,sign:f.sign,a,b};baseboards.push(mesh);trimObjects.push(mesh);
+ }
+ baseboardFaces.push({...f,run,parts});
+ }
+}
+
+// Preserve eligible diagonal faces as well (the short kitchen chamfer).
+for(const w of floorWalls){const dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],len=Math.hypot(dx,dz);if(!dx||!dz)continue;
+ for(const sign of [-1,1]){const n=[-dz/len*sign,dx/len*sign],mid=[(w.a[0]+w.b[0])/2+n[0]*4,(w.a[1]+w.b[1])/2+n[1]*4];if(!trimZone(...mid))continue;
+ const a=w.a.map((v,i)=>v+n[i]*(w.w/2+.55)),b=w.b.map((v,i)=>v+n[i]*(w.w/2+.55));let cuts=[0,1];
+ for(const poly of fixedFloorFootprints)for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],ex=q[0]-p[0],ez=q[1]-p[1],det=dx*ez-dz*ex;if(Math.abs(det)<1e-8)continue;const t=((p[0]-a[0])*ez-(p[1]-a[1])*ex)/det,u=((p[0]-a[0])*dz-(p[1]-a[1])*dx)/det;if(t>0&&t<1&&u>=0&&u<=1)cuts.push(t);}
+ cuts.sort((a,b)=>a-b);
+ for(let i=1;i<cuts.length;i++){const lo=cuts[i-1],hi=cuts[i],t=(lo+hi)/2;if(hi-lo<1e-6||fixedFloorFootprints.some(p=>inside(a[0]+dx*t,a[1]+dz*t,p)))continue;
+ const mesh=seg([a[0]+dx*lo,a[1]+dz*lo],[a[0]+dx*hi,a[1]+dz*hi],1.1,.13,.02,paint.trim);mesh.userData.baseboard={axis:-1,diagonal:true,a:lo,b:hi};baseboards.push(mesh);trimObjects.push(mesh);
+ // Close the chamfer-to-straight junction with a coplanar overlapping end cap.
+ for(const t of [lo,hi]){if(t!==0&&t!==1)continue;const p=[a[0]+dx*t,a[1]+dz*t];
+ for(const straight of [...baseboards]){const d=straight.userData.baseboard;if(d.axis<0)continue;const c=d.face+d.sign*.55;
+ for(const end of [d.a,d.b]){const q=[];q[d.axis]=end;q[1-d.axis]=c;if(Math.hypot(p[0]-q[0],p[1]-q[1])>1.6)continue;
+ const pp=[p[0]+dx/len*(t===0?.1:-.1),p[1]+dz/len*(t===0?.1:-.1)],qq=[...q];qq[d.axis]+=end===d.a?.1:-.1;
+ const pts=[pp.map((v,i)=>v+n[i]*.55),pp.map((v,i)=>v-n[i]*.55)];for(const sign of [-1,1]){const v=[...qq];v[1-d.axis]+=sign*.55;pts.push(v);}
+ pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=ps=>{const out=[];for(const p of ps){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}return out;};const hull=[...half(pts).slice(0,-1),...half([...pts].reverse()).slice(0,-1)];
+ const cap=poly(hull,.13,.02,paint.trim);cap.userData.baseboard={axis:-1,joint:true};baseboards.push(cap);trimObjects.push(cap);
+ }
+ }
+ }
+
+ }
+ }}
+
 function free(x,z){if(!inside(x,z,outline)||inside(x,z,rect(470,94,137,79)))return false;for(let i=0;i<outline.length;i++)if(distance(x,z,outline[i],outline[(i+1)%outline.length])<R)return false;for(const o of collisionSegments)if(distance(x,z,o.a,o.b)<R+o.w/2)return false;for(const p of furniture){if(inside(x,z,p))return false;for(let i=0;i<p.length;i++)if(distance(x,z,p[i],p[(i+1)%p.length])<R)return false;}return true;}
 function clearLine(a,b){const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/2);for(let i=0;i<=n;i++)if(!free(a.x+(b.x-a.x)*i/(n||1),a.z+(b.z-a.z)*i/(n||1)))return false;return true;}
 // Grid BFS, then line-of-sight smoothing. No interpolation through walls.
@@ -4910,6 +4989,61 @@ for(const b of document.querySelectorAll('[data-move],[data-turn]')){b.onpointer
 function release(){keys.clear();turn=0;drag=null;if(tour)pauseTour();}window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 let last=performance.now();function frame(now){let dt=Math.min((now-last)/1000,.05);last=now;if(walk){if(tour)tickTour(dt);else{yaw+=turn*dt*1.4;if(keys.has('q'))yaw+=dt*1.4;if(keys.has('e'))yaw-=dt*1.4;let f=(keys.has('w')?1:0)-(keys.has('s')?1:0),side=(keys.has('d')?1:0)-(keys.has('a')?1:0),step=1.8/S*dt,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*side)*step,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*side)*step;if(clearLine(pos,{x:pos.x+dx,z:pos.z}))pos.x+=dx;if(clearLine(pos,{x:pos.x,z:pos.z+dz}))pos.z+=dz;}draw();}requestAnimationFrame(frame)}
 resetColors();preset('casa');requestAnimationFrame(frame);
-window.ASTRA={scene,get camera(){return camera},preset,draw,low,high,hole,walls,enterWalk,applyColor,playTour,pauseTour,free,route,stops,get state(){return{walk,pos:{...pos},tour,paused,tourIndex,eyeHeight:camera.position.y,selections:{...selections}}}};
+function verifyPass6(){
+ const checks=[];function check(ok,name,detail){if(!ok)throw Error('Pass 6: '+name+' '+JSON.stringify(detail));checks.push({name,detail});}
+ scene.updateMatrixWorld(true);
+ const bounds=o=>{const b=new THREE.Box3().setFromObject(o);return {x0:b.min.x/S+550,x1:b.max.x/S+550,z0:b.min.z/S+365,z1:b.max.z/S+365};};
+ const boards=baseboards.map(bounds);
+ let windows=0;
+ for(const w of floorWalls.filter(w=>w.window)){
+ const axis=w.a[0]===w.b[0]?1:0;if(w.a[0]!==w.b[0]&&w.a[1]!==w.b[1])continue;
+ const other=1-axis,lo=Math.min(w.a[axis],w.b[axis]),hi=Math.max(w.a[axis],w.b[axis]);
+ for(const sign of [-1,1]){const p=[];p[axis]=(lo+hi)/2;p[other]=w.a[other]+sign*4;if(!trimZone(...p))continue;
+ const face=w.a[other]+sign*w.w/2;
+ let gaps=[[lo,hi]];for(const b of baseboards){const d=b.userData.baseboard;if(d.axis===axis&&Math.abs(d.face-face)<.001&&d.sign===sign)gaps=subtractInterval(gaps,d.a,d.b);}
+ // Fixed cabinetry may legitimately occupy the floor below a window.
+ const center=face+sign*.55;
+ for(const p of fixedFloorFootprints){const min=Math.min(...p.map(q=>q[other])),max=Math.max(...p.map(q=>q[other]));if(center>=min&&center<=max)gaps=subtractInterval(gaps,Math.min(...p.map(q=>q[axis])),Math.max(...p.map(q=>q[axis])));}
+ check(gaps.length===0,'Window floor continuity',{a:w.a,b:w.b,sign,gaps});windows++;
+ }}
+ let corners=[];
+ for(let i=0;i<boards.length;i++)for(let j=i+1;j<boards.length;j++){
+ if(baseboards[i].userData.baseboard.axis<0||baseboards[j].userData.baseboard.axis<0||baseboards[i].userData.baseboard.axis===baseboards[j].userData.baseboard.axis)continue;
+ const a=boards[i],b=boards[j],dx=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),dz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);
+ if(dx>.05&&dz>.05&&inside(Math.max(a.x0,b.x0)+dx/2,Math.max(a.z0,b.z0)+dz/2,outline))corners.push({x:Math.max(a.x0,b.x0),z:Math.max(a.z0,b.z0),overlap:[dx,dz]});
+ }
+ check(corners.length>=3,'Closed interior corners',corners);
+ for(const f of baseboardFaces)for(const [a,b] of f.parts){
+ const allowance=end=>Math.max(0,...floorWalls.filter(w=>w.a[f.axis]===w.b[f.axis]&&Math.abs(w.a[f.axis]-end)<.001&&f.c>=Math.min(w.a[f.other],w.b[f.other])-.001&&f.c<=Math.max(w.a[f.other],w.b[f.other])+.001).map(w=>w.w/2));
+ check(a>=f.run[0]-allowance(f.run[0])-.001&&b<=f.run[1]+allowance(f.run[1])+.001,'Corner ends within adjacent wall plane',{axis:f.axis,face:f.face,a,b});
+ }
+ for(const [a,b] of openings){const axis=a[0]===b[0]?1:0,other=1-axis;
+ const crossing=baseboards.some(o=>{const d=o.userData.baseboard;return d.axis===axis&&Math.abs(d.face-a[other])<2&&d.a<Math.max(a[axis],b[axis])-.01&&d.b>Math.min(a[axis],b[axis])+.01;});
+ check(!crossing,'Door/circulation cut',{a,b});}
+ // Physical bounding boxes are checked against the actual wall faces, including sills.
+ function supported(b){return floorWalls.some(w=>{
+ const axis=w.a[0]===w.b[0]?1:0;if(w.a[0]!==w.b[0]&&w.a[1]!==w.b[1])return false;
+ const span=axis?[b.z0,b.z1]:[b.x0,b.x1],edges=axis?[b.x0,b.x1]:[b.z0,b.z1],c=w.a[1-axis];
+ return Math.min(span[1],Math.max(w.a[axis],w.b[axis]))-Math.max(span[0],Math.min(w.a[axis],w.b[axis]))>.5&&edges.some(e=>Math.abs(Math.abs(e-c)-w.w/2)<.025);
+ });}
+ for(const [i,f] of sanitaryFixtures.entries()){
+ if(i===1){const b=bounds(f.meshes[0]);check(Math.abs(b.x0-388)<1e-5&&Math.abs(b.z0-394)<1e-5&&floorWalls.some(w=>w.a[1]===394&&w.b[1]===394&&Math.min(w.a[0],w.b[0])<=388&&Math.max(w.a[0],w.b[0])>=397),'Front WC approved tank/wall',b);continue;}
+ const b=f.meshes.reduce((r,o)=>{const q=bounds(o);return {x0:Math.min(r.x0,q.x0),z0:Math.min(r.z0,q.z0),x1:Math.max(r.x1,q.x1),z1:Math.max(r.z1,q.z1)};},{x0:Infinity,z0:Infinity,x1:-Infinity,z1:-Infinity});
+ check(supported(b),'Sanitary wall support '+i+' '+f.name,b);
+ }
+ for(const [i,v] of proposedVanities.entries())check(supported(bounds(v.cabinet)),'Vanity wall support '+i,bounds(v.cabinet));
+ check(supported(bounds(showerBase)),'Shower floor support',bounds(showerBase));
+ check(supported(bounds(showerSeat)),'Shower seat wall support',bounds(showerSeat));
+ const kitchenBodies=frontGroup.children.filter(o=>o.geometry?.parameters?.height>=.8&&o.geometry?.parameters?.width>10*S&&o.position.y<1.3);
+ check(kitchenBodies.length>=3,'Kitchen body coverage',kitchenBodies.length);
+ for(const [i,o] of kitchenBodies.entries())check(supported(bounds(o)),'Kitchen rear wall support '+i,bounds(o));
+ for(const [i,o] of uppers.filter(o=>o.geometry?.parameters?.width>3*S&&o.geometry?.parameters?.depth>3*S&&o.geometry?.parameters?.height>.4).entries())check(supported(bounds(o)),'Upper kitchen wall support '+i,bounds(o));
+ check(low.some(p=>p[0]===547&&p[1]===370)&&floorWalls.some(w=>w.a[0]===546&&w.b[0]===546),'Kitchen low-run support / sink and cooktop',low);
+ check(proposedVanities.length===3,'No front vanity proposal',proposedVanities.length);
+ check(windows>0,'Window coverage count',windows);
+ return {passed:true,checks,windows,corners:corners.length,baseboards:baseboards.length};
+}
+
+window.ASTRA={verifyPass6,baseboards,scene,get camera(){return camera},preset,draw,low,high,hole,walls,enterWalk,applyColor,playTour,pauseTour,free,route,stops,get state(){return{walk,pos:{...pos},tour,paused,tourIndex,eyeHeight:camera.position.y,selections:{...selections}}}};
 
 </script></html>
