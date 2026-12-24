@@ -4733,15 +4733,16 @@ function sanitaryOval(x,z,rx,rz,y,h,m){let o=new THREE.Mesh(new THREE.CylinderGe
 function sanitaryRim(x,z,rx,rz,y){let o=new THREE.Mesh(new THREE.TorusGeometry(1,.13,8,24),white);o.rotation.x=-Math.PI/2;o.scale.set(rx,rz,.16);o.position.set(X(x),y,Z(z));group.add(o);return o}
 function wc(x,z){const start=group.children.length;box(x,z,9,4,.65,.08,white);box(x-.2,z-.2,9.4,4.4,.04,.73,white);sanitaryOval(x+4.5,z+9,.12,.17,.02,.24,white);sanitaryOval(x+4.5,z+9,.20,.26,.23,.16,white);sanitaryOval(x+4.5,z+9,.15,.21,.39,.015,metal);sanitaryRim(x+4.5,z+9,.18,.24,.43);box(x+7,z+4,.8,.6,.025,.64,metal);sanitaryFixtures.push({name:"wc",meshes:group.children.slice(start)});}
 
-tub(336.5,394.75,17,42.5);wc(393,394.95);tub(336.5,95,18,31);wc(368,76.7);box(385,76.5,17,15,.7,0,inset);tub(716,173.75,27.5,51.75,true);const showerBase=box(709.5,226.5,34,37.75,.08,0,white);const showerSeat=poly([[743.5,226.5],[743.5,235.5],[734.5,226.5]],.4,0,ivory);
+tub(336.5,394.75,17,42.5);/*P8*/const frontWC=new THREE.Group();scene.add(frontWC);group=frontWC;wc(0,0);frontWC.rotation.y=-Math.PI/2;frontWC.position.set(X(406.25)+Z(-.2),0,Z(425.5)-X(4.5));group=scene;tub(336.5,95,18,31);wc(368,76.7);box(385,76.5,17,15,.7,0,inset);tub(716,173.75,27.5,51.75,true);const showerBase=box(709.5,226.5,34,37.75,.08,0,white);const showerSeat=poly([[743.5,226.5],[743.5,235.5],[734.5,226.5]],.4,0,ivory);
 // Pass 5B: WC back wall x=636, door on x=682. Rotate detailed toilet east.
 const primaryWC=new THREE.Group();scene.add(primaryWC);group=primaryWC;
 wc(0,0);primaryWC.rotation.y=Math.PI/2;
 primaryWC.position.set(X(636.95)-Z(0),0,Z(252.5)+X(0));group=scene;
 const showerCenter={x:(709.5+743.5)/2,z:(226.5+264.25)/2};
 const showerDrain=sanitaryOval(showerCenter.x,showerCenter.z,.055,.055,.085,.008,metal);
-seg([showerCenter.x,226.5],[showerCenter.x,showerCenter.z],.5,.025,2.12,metal);
-const showerHead=sanitaryOval(showerCenter.x,showerCenter.z,.12,.12,2.08,.025,metal);
+// Pass 8 (owner order): head and valve on the SOUTH wall z=265 (face 264.25), opposite the old north wall; drain unchanged.
+const showerWall=264.25,showerArm=6;seg([showerCenter.x,showerWall],[showerCenter.x,showerWall-showerArm],.5,.025,2.12,metal);
+const showerHead=sanitaryOval(showerCenter.x,showerWall-showerArm,.12,.12,2.08,.025,metal);
 // Pass 6G: every basin/tub/shower gets its tapware on its own axis, spout over the basin, handles at the sides.
 // faucetChecks feeds verifyPass6: c basin centre, n unit normal from the wall into the basin, reach half-extent along n.
 const faucetChecks=[];
@@ -4758,9 +4759,9 @@ const faucetChecks=[];
  const cx=336.5+18/2,b=126;const post=box(cx-.4,b-2.2,.8,.8,.22,.52,metal),spout=box(cx-.4,b-6.4,.8,5,.03,.72,metal),nozzle=box(cx-.3,b-6.4,.6,.6,.08,.66,metal);
  const handles=[-3,3].map(s=>box(cx+s-.35,b-2.15,.7,.7,.08,.52,metal));
  faucetChecks.push({name:'Back bath tub',c:[cx,95+31/2],n:[0,-1],reach:31/2,post,nozzle,handles,deck:true});}
-{// Primary shower: valve trim on the north wall under the arm, centred on the head axis, lever into the shower.
- const f=226.5,cx=showerCenter.x;const post=box(cx-1.5,f,3,.15,.34,.98,metal),nozzle=showerHead;const handles=[box(cx-.25,f+.15,.5,1.4,.04,1.13,metal)];
- faucetChecks.push({name:'Primary shower',c:[cx,showerCenter.z],n:[0,1],reach:(264.25-226.5)/2,post,nozzle,handles,single:true,wallFace:{axis:'z',v:f}});}
+{// Primary shower (pass 8): valve trim on the SOUTH wall under the arm, centred on the wall width (x 709.5-743.5), lever into the shower.
+ const f=showerWall,cx=showerCenter.x;const post=box(cx-1.5,f-.15,3,.15,.34,.98,metal),nozzle=showerHead;const handles=[box(cx-.25,f-.15-1.4,.5,1.4,.04,1.13,metal)];
+ faucetChecks.push({name:'Primary shower',c:[cx,showerCenter.z],n:[0,-1],reach:(264.25-226.5)/2,post,nozzle,handles,single:true,wallFace:{axis:'z',v:f}});}
 // Visible traces of removed wash units, two separate fronts in primary bath.
 seg([667,262],[679,262],.7,.38,.55,mat('#827d71'));
 // Closet shelves are diagrammatic. No laundry appliances invented.
@@ -4940,7 +4941,7 @@ const collisionSegments=[...walls.map(o=>o.userData.wall),...plumbStrips];scene.
 // Glass and closed doors seal the existing openings. Box bounds are exact for these thin pieces.
 scene.traverse(o=>{if(o.isMesh&&(o.material===glass||(o.material===paint.trim&&o.geometry.parameters?.height>1.5))){let b=new THREE.Box3().setFromObject(o);collisionSegments.push({a:[b.min.x/S+550,b.min.z/S+365],b:[b.max.x/S+550,b.max.z/S+365],w:.5});}});
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
-const furniture=[low,support,rect(636.25,266,22,25),rect(635.25,292,18,24),rect(632.25,316,21,22),rect(336.5,394.75,17,42.5),rect(336.5,95,18,31),rect(716,173.75,27.5,51.75),rect(636.75,174,15,45.25),rect(636.75,219.25,44.5,15),rect(636.8,242.5,16,10),rect(385,76.5,17,15),rect(392.8,394.75,9.4,16.3),rect(vanityNiche.left,351.75,vanityNiche.right-vanityNiche.left,15),rect(366.78,76.5,11.44,17),rect(709.5,226.5,34,37.75)];
+const furniture=[low,support,rect(636.25,266,22,25),rect(635.25,292,18,24),rect(632.25,316,21,22),rect(336.5,394.75,17,42.5),rect(336.5,95,18,31),rect(716,173.75,27.5,51.75),rect(636.75,174,15,45.25),rect(636.75,219.25,44.5,15),rect(636.8,242.5,16,10),rect(385,76.5,17,15),rect(389.95,420.8,16.3,9.4),rect(vanityNiche.left,351.75,vanityNiche.right-vanityNiche.left,15),rect(366.78,76.5,11.44,17),rect(709.5,226.5,34,37.75)];
 // Floor-level wall faces (kept for the support checks); baseboards are generated by the 6F block below.
 const baseboards=[],baseboardFaces=[];
 // Use the actual sanitary meshes (including bowl overhangs) for navigation and trim cuts.
@@ -5163,7 +5164,7 @@ function verifyPass6(){
  return Math.min(span[1],Math.max(w.a[axis],w.b[axis]))-Math.max(span[0],Math.min(w.a[axis],w.b[axis]))>.5&&edges.some(e=>Math.abs(Math.abs(e-c)-w.w/2)<.025);
  });}
  for(const [i,f] of sanitaryFixtures.entries()){
- if(i===1){const lid=bounds(f.meshes[1]),all=f.meshes.reduce((r,o)=>{const q=bounds(o);return {x0:Math.min(r.x0,q.x0),x1:Math.max(r.x1,q.x1)};},{x0:Infinity,x1:-Infinity});check(Math.abs(lid.z0-394.75)<1e-5&&all.x0>388.75&&all.x1<406.25&&floorWalls.some(w=>w.a[1]===394&&w.b[1]===394&&Math.min(w.a[0],w.b[0])<=lid.x0&&Math.max(w.a[0],w.b[0])>=lid.x1),'6G Front WC lid on tabique face, bowl clear of x=388 and x=407',{lid,all});continue;}
+ if(i===1){const lid=bounds(f.meshes[1]),all=f.meshes.reduce((r,o)=>{const q=bounds(o);return {x0:Math.min(r.x0,q.x0),z0:Math.min(r.z0,q.z0),x1:Math.max(r.x1,q.x1),z1:Math.max(r.z1,q.z1)};},{x0:Infinity,z0:Infinity,x1:-Infinity,z1:-Infinity});check(Math.abs(lid.x1-406.25)<1e-5&&floorWalls.some(w=>w.a[0]===407&&w.b[0]===407&&Math.min(w.a[1],w.b[1])<=lid.z0&&Math.max(w.a[1],w.b[1])>=lid.z1),'8 Front WC lid on east wall face x=406.25',{lid});check(all.z0>413.75&&!(all.x1>388&&all.z0<413),'8 Front WC outside the niche x388-407 z394-413',{all});check(all.x0>353.5&&all.x1<=406.25+1e-5&&all.z0>394.75&&all.z1<437.25,'8 Front WC inside open wet sector, clear of tub',{all});continue;}
  const b=f.meshes.reduce((r,o)=>{const q=bounds(o);return {x0:Math.min(r.x0,q.x0),z0:Math.min(r.z0,q.z0),x1:Math.max(r.x1,q.x1),z1:Math.max(r.z1,q.z1)};},{x0:Infinity,z0:Infinity,x1:-Infinity,z1:-Infinity});
  check(supported(b),'Sanitary wall support '+i+' '+f.name,b);
  }
